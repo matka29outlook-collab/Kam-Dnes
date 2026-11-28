@@ -1,0 +1,23 @@
+{"meta":{"nextScrollId":null},"schedules":[
+{"id":1,"attributes":{"startAt":"2026-11-28T19:30:00+01:00","endAt":"2026-11-28T23:59:59+01:00","hasTime":true,"pricing":"12","counts":{"followers":39}},"locales":{"sk":{"siteUrl":"https://goout.net/sk/zabit-frantiska/sznodpy/"}},"relationships":{"event":{"id":11},"venue":{"id":21}},"url":"https://goout.net/schedule/a"},
+{"id":2,"attributes":{"startAt":"2026-12-12T21:00:00+01:00","endAt":"2026-12-13T03:00:00+01:00","hasTime":true,"pricing":"20–30","counts":{"followers":464}},"locales":{"sk":{"siteUrl":"https://goout.net/sk/brassislava/"}},"relationships":{"event":{"id":12},"venue":{"id":22}},"url":"x"},
+{"id":3,"attributes":{"startAt":"2026-12-03T20:00:01+01:00","endAt":"2026-12-03T23:59:59+01:00","hasTime":false,"pricing":"17","counts":{"followers":68}},"locales":{"sk":{"siteUrl":"https://goout.net/sk/luzifcak/"}},"relationships":{"event":{"id":13},"venue":{"id":23}},"url":"x"},
+{"id":4,"attributes":{"startAt":"2026-07-16T09:00:00+02:00","endAt":"2027-01-17T17:00:00+01:00","hasTime":true,"pricing":"","counts":{"followers":120}},"locales":{"sk":{"siteUrl":"https://goout.net/sk/dizajn-sk/"}},"relationships":{"event":{"id":14},"venue":{"id":24}},"url":"x"},
+{"id":5,"attributes":{"startAt":"2026-12-12T19:00:00+01:00","endAt":"2026-12-12T23:59:59+01:00","hasTime":true,"pricing":"5–12","counts":{"followers":10}},"locales":{"sk":{"siteUrl":"https://goout.net/sk/procesia/"}},"relationships":{"event":{"id":15},"venue":{"id":25}},"url":"x"}
+],"included":{
+"events":[
+{"id":11,"attributes":{"mainCategory":"concerts","categories":["concerts"],"tags":["folk","pop"],"filmMeta":{}},"locales":{"sk":{"name":"Zabiť Františka + Sofi Khedekel","description":"**Akustický dvojkoncert** pesničkárstva, alt-folk."}},"relationships":{"images":[{"id":31}]}},
+{"id":12,"attributes":{"mainCategory":"concerts","categories":["concerts"],"tags":["hip_hop","rap"],"filmMeta":{}},"locales":{"sk":{"name":"BRA$$ISLAVA TOUR (krst)","description":"Rapová tour."}},"relationships":{"images":[]}},
+{"id":13,"attributes":{"mainCategory":"in_city","categories":["in_city"],"tags":["comedy","play_stand_up_comedy"],"filmMeta":{}},"locales":{"sk":{"name":"Silvestrovský Lužifčák naživo","description":"Stand-up večer."}},"relationships":{"images":[]}},
+{"id":14,"attributes":{"mainCategory":"exhibitions","categories":["exhibitions"],"tags":["exhibitions_design"],"filmMeta":{}},"locales":{"sk":{"name":"dizajn.sk","description":"Expozícia slovenského dizajnu."}},"relationships":{"images":[]}},
+{"id":15,"attributes":{"mainCategory":"play","categories":["play"],"tags":[],"filmMeta":{}},"locales":{"sk":{"name":"Procesia","description":"Pohybová inscenácia, premiéra."}},"relationships":{"images":[]}}
+],
+"venues":[
+{"id":21,"attributes":{"address":"Račianska 78","city":"Bratislava"},"locales":{"sk":{"name":"Telocvičňa"}}},
+{"id":22,"attributes":{"address":"Prievozská 18","city":"Bratislava – Ružinov"},"locales":{"sk":{"name":"Edison park"}}},
+{"id":23,"attributes":{"address":"Kamenné nám.","city":"Bratislava – Staré Mesto"},"locales":{"sk":{"name":"Kácečko"}}},
+{"id":24,"attributes":{"address":"Jakubovo nám. 12","city":"Bratislava"},"locales":{"sk":{"name":"Slovenské múzeum dizajnu"}}},
+{"id":25,"attributes":{"address":"Školská 14","city":"Bratislava – Staré Mesto"},"locales":{"sk":{"name":"Ticho a spol."}}}
+],
+"images":[{"id":31,"attributes":{"url":"https://goout.net/i/140/1404998-383.jpg"}}]
+}}
