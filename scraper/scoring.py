@@ -21,7 +21,7 @@ def score_film(ev, P):
     F = P["filmy"]
     reasons = []
     title_text = ev["title"]
-    genres = ev.get("genres") or []
+    genres = [g.capitalize() for g in (ev.get("genres") or [])]
     if _has(title_text, F["zakazane_slova_v_nazve"]) and not any(v in ("Titulky", "Originálna verzia") for v in ev.get("versions", [])):
         return 0, ["dabing / blockbuster"]
     if any(g in F["zakazane_zanre"] for g in genres):
@@ -36,8 +36,7 @@ def score_film(ev, P):
 
     r = ev.get("rating")
     if r is None:
-        s = 5 if (art and F.get("bez_hodnotenia_povolit_ak_art_kino", True)) else 3
-        reasons.append("zatiaľ bez hodnotenia")
+        s = 5 if (art and F.get("bez_hodnotenia_povolit_ak_art_kino", True)) else 4
     elif r >= 85:
         s = 9; reasons.append(f"ČSFD {r} %")
     elif r >= 78:
@@ -52,6 +51,8 @@ def score_film(ev, P):
         s += 1; reasons.append(", ".join(liked[:2]).lower())
     if art:
         s += 1; reasons.append("art kino")
+    if "citylife_tip" in (ev.get("tags") or []):
+        s += 1; reasons.append("tip redakcie")
     if only_multiplex and not liked:
         s -= 2
     if _has(ev.get("description", "") + " " + title_text, ["festival", "premiéra", "beseda", "diskusia", "ozveny", "cannes", "berlinale", "benátk"]):
