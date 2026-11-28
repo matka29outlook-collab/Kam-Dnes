@@ -4,7 +4,7 @@ Používa rovnaké verejné dáta, aké si načíta web goout.net/sk/bratislava/
 """
 from datetime import datetime, timedelta, timezone
 
-from common import get, clean_text, iso, make_event, today, TZ
+from common import get, clean_text, iso, make_event, today, TZ, classify_links
 
 API = "https://goout.net/services/entities/v1/schedules"
 BRATISLAVA_CITY_ID = "1108800123"
@@ -64,6 +64,18 @@ def _dt(s):
     return datetime.fromisoformat(s).astimezone(TZ)
 
 
+def _links(s, ven):
+    """Oficiálne odkazy: web organizátora, lístky, FB/IG/web miesta."""
+    out = []
+    sa, va = s.get("attributes", {}), (ven.get("attributes") or {})
+    for u in (sa.get("sourceUrls") or []):
+        out.append(u)
+    for u in (sa.get("externalTicketsUrl"), va.get("urlFacebook"), va.get("urlInstagram"), va.get("sourceUrl")):
+        if u:
+            out.append(u)
+    return classify_links(out)
+
+
 def fetch(days=21, max_pages=25):
     start = today()
     after = datetime(start.year, start.month, start.day, tzinfo=TZ).astimezone(timezone.utc)
@@ -112,6 +124,10 @@ def fetch(days=21, max_pages=25):
 
         start_dt = _dt(sa.get("startAt"))
         end_dt = _dt(sa.get("endAt"))
+        orig_start = _dt(sa.get("startAt"))
+        # GoOut dáva 23:59:59 keď koniec nepozná – vtedy koniec nezobrazuj
+        if end_dt and orig_start and not sa.get("hasTimeEnd") and end_dt.date() == orig_start.date():
+            end_dt = None
         # dlhodobé výstavy: ukáž ich od dneška
         if start_dt and start_dt.date() < today():
             start_dt = datetime(today().year, today().month, today().day, 10, 0, tzinfo=TZ)
@@ -136,7 +152,8 @@ def fetch(days=21, max_pages=25):
             tags=tags,
             followers=(sa.get("counts") or {}).get("followers"),
             csfd_url=fm.get("csfd"),
-            long_running=bool(end_dt and start_dt and (end_dt - start_dt).days > 2),
+            long_running=bool(end_dt and orig_start and (end_dt - orig_start).days > 2),
+            links=_links(s, ven),
             sources=[{"name": "GoOut", "url": sloc.get("siteUrl") or s.get("url", "")}],
         ))
     return out

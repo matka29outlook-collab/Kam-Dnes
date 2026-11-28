@@ -8,7 +8,7 @@ import re
 
 from bs4 import BeautifulSoup
 
-from common import get, iso, make_event, parse_sk_date, parse_time, combine, TZ
+from common import get, iso, make_event, parse_sk_date, parse_time, combine, TZ, classify_links
 from datetime import datetime
 
 BKIS = "https://www.bkis.sk"
@@ -92,3 +92,24 @@ def fetch_bratislava_sk():
                 sources=[{"name": "bratislava.sk", "url": e.get("url", "")}],
             ))
     return out
+
+
+SKIP = ("bkis.sk", "tootoot", "google.", "e-bkis", "bratislava.sk", "gstatic", "youtube.com/embed", "sharer", "/share", "intent/", "wa.me", "mailto")
+
+
+def enrich(ev):
+    """Doplní oficiálne odkazy (web/FB/IG) a čas konca z detailu podujatia (len pre vybrané)."""
+    try:
+        soup = BeautifulSoup(get(ev["url"], pause=0.3).text, "html.parser")
+    except Exception:
+        return
+    main = soup.select_one("main") or soup
+    hrefs = [a.get("href", "") for a in main.select("a[href^=http]")]
+    ev["links"] = classify_links(hrefs, skip=SKIP) or ev.get("links", [])
+    txt = main.get_text(" ", strip=True)
+    m = re.search(r"KONIEC:\s*(\d{1,2}\.\s*\d{1,2}\.\s*\d{4})\s*\|?\s*(\d{1,2}:\d{2})?", txt, re.I)
+    if m:
+        d = parse_sk_date(m.group(1))
+        end = combine(d, parse_time(m.group(2) or ""))
+        if end and iso(end) > (ev.get("start") or ""):
+            ev["end"] = iso(end)
