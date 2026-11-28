@@ -106,7 +106,7 @@
         main.push(e); // viacdňová akcia (napr. trh 2 dni)
       }
     }
-    main.sort((a, b) => (a.all_day - b.all_day) || (a._s - b._s) || ((b.score || 0) - (a.score || 0)));
+    main.sort((a, b) => (!!a.all_day - !!b.all_day) || (a._s - b._s) || ((b.score || 0) - (a.score || 0)));
     running.sort((a, b) => (b.score || 0) - (a.score || 0));
     return { main, running };
   }
@@ -396,7 +396,11 @@
     document.addEventListener("keydown", (ev) => { if (ev.key === "Escape") closeSheet(); });
   }
 
-  function prep(e) { e._s = new Date(e.start); e._e = e.end ? new Date(e.end) : null; return e; }
+  function prep(e) {
+    e._s = new Date(e.start); e._e = e.end ? new Date(e.end) : null;
+    if (e._e && e._e - e._s > 2 * 864e5) e.long_running = true; // viacdňové (vianočné trhy…) → „Prebieha“
+    return e;
+  }
 
   async function load() {
     bind();
