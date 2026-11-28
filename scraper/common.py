@@ -116,6 +116,31 @@ def daterange(start, days):
         yield start + timedelta(days=i)
 
 
+def classify_links(urls, skip=()):
+    """Zoradí odkazy na web / facebook / instagram / lístky (bez duplicít)."""
+    out, seen = [], set()
+    for u in urls:
+        if not u:
+            continue
+        u = u.strip()
+        if not u.startswith("http"):
+            u = "https://" + u.lstrip("/")
+        low = u.lower()
+        if any(x in low for x in skip) or low in seen:
+            continue
+        seen.add(low)
+        if "facebook.com" in low or "fb.me" in low:
+            kind = "fb"
+        elif "instagram.com" in low:
+            kind = "ig"
+        elif any(x in low for x in ("ticket", "vstupenk", "listk", "goout.net/sk/listky", "predpredaj")):
+            kind = "tickets"
+        else:
+            kind = "web"
+        out.append({"type": kind, "url": u})
+    return out[:6]
+
+
 def make_event(**kw):
     """Jednotný tvar podujatia."""
     ev = {
@@ -138,6 +163,7 @@ def make_event(**kw):
         "rating": None,          # ČSFD %
         "followers": None,       # popularita z GoOut
         "sessions": [],          # pre filmy: [{venue, time, url}]
+        "links": [],             # oficiálne odkazy [{type: web|fb|ig|tickets, url}]
         "sources": [],
     }
     ev.update({k: v for k, v in kw.items() if v is not None})

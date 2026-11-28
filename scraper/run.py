@@ -56,7 +56,7 @@ def merge(events):
             base = by_key[k]
             names = {s["name"] for s in base["sources"]}
             base["sources"] += [s for s in ev["sources"] if s["name"] not in names]
-            for f in ("image", "venue", "description", "price"):
+            for f in ("image", "venue", "description", "price", "links", "end"):
                 if not base.get(f) and ev.get(f):
                     base[f] = ev[f]
             if base["category"] == "ine" and ev["category"] != "ine":
@@ -68,7 +68,7 @@ def merge(events):
 
 
 KEEP = ["id", "title", "category", "start", "end", "all_day", "venue", "address", "city", "out_of_town", "url",
-        "image", "price", "description", "genres", "rating", "origin", "versions", "followers", "sessions",
+        "image", "price", "description", "genres", "rating", "origin", "versions", "followers", "sessions", "links",
         "sources", "score", "why", "long_running"]
 
 
@@ -103,6 +103,13 @@ def main():
     events = merge(all_events)
     scoring.apply(events, P)
     events, ai_used = ai_rerank.rerank(events)
+
+    # pre vybrané podujatia z BKIS dotiahni oficiálne odkazy (web / FB / IG) a koniec
+    th = P.get("prah_pre_mna", 5)
+    picks = [e for e in events if e.get("score", 0) >= th and e["sources"][0]["name"] == "BKIS"][:120]
+    for e in picks:
+        bkis.enrich(e)
+    print(f"✓ Odkazy doplnené pre {len(picks)} podujatí z BKIS")
 
     events.sort(key=lambda e: (e["start"], -e.get("score", 0)))
     clean = [{k: e.get(k) for k in KEEP if e.get(k) not in (None, "", [], False)} for e in events]
