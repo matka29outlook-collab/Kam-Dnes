@@ -1,6 +1,4 @@
 """CityLife.sk – denný kalendár (/kalendar/RRRR-MM-DD). Filmy preskakujeme (tie berieme z ČSFD)."""
-import re
-
 from bs4 import BeautifulSoup
 
 from common import get, iso, make_event, parse_time, combine, today, daterange
@@ -16,16 +14,22 @@ PREFIX_CAT = {
     "party": "party",
     "ina-akcia": "ine",
     "vylet": "vylet",
+    "trh-gastro": "trh",
+    "kurz-workshop": "workshop",
+    "vernisaz": "vystava",
 }
+# CityLife má kalendár rozdelený na karty (filmy berieme z ČSFD, preto chýbajú)
+TABS = ["koncerty", "vazna-hudba", "divadla", "vystavy", "ine-akcie", "festivaly", "vernisaze", "premiery", "party"]
 
 
-def fetch(days=21):
-    out = []
+def fetch(days=10):
+    out, seen = [], set()
     for day in daterange(today(), days):
+      for tab in TABS:
         try:
-            html = get(f"{BASE}/kalendar/{day.isoformat()}", pause=0.5).text
+            html = get(f"{BASE}/kalendar/{day.isoformat()}/{tab}", pause=0.3).text
         except Exception as e:
-            print(f"  CityLife {day}: {e}")
+            print(f"  CityLife {day} {tab}: {e}")
             continue
         soup = BeautifulSoup(html, "html.parser")
         for g in soup.select(".view-grouping"):
@@ -37,8 +41,9 @@ def fetch(days=21):
             if prefix in ("film", "filmy") or prefix not in PREFIX_CAT:
                 continue
             title = a.get_text(strip=True)
-            if not title:
+            if not title or (href, day) in seen:
                 continue
+            seen.add((href, day))
             row = g.select_one("tbody tr")
             t = parse_time(row.select_one(".date-display-single").get_text()) if row and row.select_one(".date-display-single") else None
             if t == (0, 0):
