@@ -14,7 +14,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "sources"))
 from common import norm, slug_key, now, iso  # noqa: E402
 import scoring  # noqa: E402
 import ai_rerank  # noqa: E402
-import goout, csfd, citylife, eventland, bkis  # noqa: E402
+import goout, kina, citylife, eventland, bkis  # noqa: E402
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 OUT = os.path.join(ROOT, "docs", "data", "events.json")
@@ -45,7 +45,7 @@ def refine_category(ev):
 
 def merge(events):
     """Zlúči duplicity z rôznych webov (rovnaký názov + deň). GoOut/ČSFD majú prednosť."""
-    priority = {"ČSFD": 0, "GoOut": 1, "BKIS": 2, "CityLife": 3, "bratislava.sk": 4, "Eventland": 5}
+    priority = {"CityLife kiná": 0, "ČSFD": 0, "GoOut": 1, "BKIS": 2, "CityLife": 3, "bratislava.sk": 4, "Eventland": 5}
     events.sort(key=lambda e: priority.get(e["sources"][0]["name"], 9))
     by_key = {}
     for ev in events:
@@ -79,10 +79,10 @@ def main():
 
     jobs = [
         ("GoOut", lambda: goout.fetch(days)),
-        ("ČSFD kiná", lambda: csfd.fetch(min(days, 14))),
+        ("Kiná", lambda: kina.fetch(min(days, 10))),
         ("BKIS", bkis.fetch_bkis),
         ("bratislava.sk", bkis.fetch_bratislava_sk),
-        ("CityLife", lambda: citylife.fetch(min(days, 14))),
+        ("CityLife", lambda: citylife.fetch(10)),
         ("Eventland", lambda: eventland.fetch(days)),
     ]
     all_events, status = [], {}
