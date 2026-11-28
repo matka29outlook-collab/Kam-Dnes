@@ -23,7 +23,7 @@ TABS = ["koncerty", "vazna-hudba", "divadla", "vystavy", "ine-akcie", "festivaly
 
 
 def fetch(days=10):
-    out, seen = [], set()
+    out, seen, expo = [], set(), {}
     for day in daterange(today(), days):
       for tab in TABS:
         try:
@@ -44,13 +44,19 @@ def fetch(days=10):
             if not title or (href, day) in seen:
                 continue
             seen.add((href, day))
+            if tab == "vystavy" or prefix == "vystava":
+                # výstava trvá viac dní – ukáž ju raz ako „prebieha“
+                if href in expo:
+                    expo[href]["end"] = iso(combine(day, (20, 0)))
+                    expo[href]["long_running"] = True
+                    continue
             row = g.select_one("tbody tr")
             t = parse_time(row.select_one(".date-display-single").get_text()) if row and row.select_one(".date-display-single") else None
             if t == (0, 0):
                 t = None
             venue_el = row.select_one(".views-field-field-akcia-miesto") if row else None
             img = g.select_one(".view-grouping-header img")
-            out.append(make_event(
+            ev = make_event(
                 id=f"citylife-{prefix}-{href.split('/')[-1]}-{day.isoformat()}",
                 title=title,
                 category=PREFIX_CAT[prefix],
@@ -60,5 +66,8 @@ def fetch(days=10):
                 url=BASE + href,
                 image=img.get("src", "") if img else "",
                 sources=[{"name": "CityLife", "url": BASE + href}],
-            ))
+            )
+            if tab == "vystavy" or prefix == "vystava":
+                expo[href] = ev
+            out.append(ev)
     return out
