@@ -1,5 +1,5 @@
 // Offline podpora: appka sa otvorí aj bez signálu (s poslednými stiahnutými dátami).
-const CACHE = "kam-dnes-v1";
+const CACHE = "kam-v2";
 const SHELL = ["./", "index.html", "style.css", "app.js", "manifest.webmanifest", "icons/icon-192.png"];
 
 self.addEventListener("install", (e) => {
