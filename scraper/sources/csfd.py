@@ -6,7 +6,7 @@ from datetime import datetime, timedelta
 
 from bs4 import BeautifulSoup
 
-from common import get, clean_text, iso, make_event, parse_sk_date, parse_time, combine, today, TZ
+from common import get, clean_text, iso, make_event, parse_sk_date, parse_time, combine, today
 
 BASE = "https://www.csfd.sk"
 CITY = BASE + "/kino/94-bratislava/"
@@ -27,15 +27,35 @@ def _save_cache(cache):
         json.dump(cache, f, ensure_ascii=False, indent=0)
 
 
+FALLBACK = {
+    "457-artkino-za-zrkadlom": "Artkino za zrkadlom", "526-cinema-city-aupark": "Cinema City Aupark",
+    "524-cinema-city-eurovea": "Cinema City Eurovea", "525-cinema-city-polus": "Cinema City Polus",
+    "2049-cinemax-bratislava": "Cinemax Bratislava", "5798-edison-filmhub": "Edison Filmhub",
+    "1764-kino-film-europe-pistoriho-palac": "Kino Film Europe (Pistoriho palác)", "462-kino-luky": "Kino Lúky",
+    "522-kino-lumiere": "Kino Lumiere", "374-kino-mladost": "Kino Mladosť",
+    "402-kino-nostalgia-nivy": "Kino Nostalgia Nivy", "2725-kino-sluk": "Kino SĽUK",
+}
+
+
 def cinema_links():
-    soup = BeautifulSoup(get(CITY).text, "html.parser")
     links = {}
+    try:
+        r = get(CITY)
+        t = BeautifulSoup(r.text, "html.parser").title
+        print(f"  ČSFD: stránka mesta {len(r.text)} znakov, titulok: {t.get_text(strip=True) if t else '?'}")
+        soup = BeautifulSoup(r.text, "html.parser")
+    except Exception as e:
+        print(f"  ČSFD: stránka mesta zlyhala: {e}")
+        soup = BeautifulSoup("", "html.parser")
     for a in soup.select('a[href*="/kino/94-bratislava/"]'):
         href = a.get("href", "")
         if re.search(r"/kino/94-bratislava/\d+-", href):
             name = a.get_text(" ", strip=True).replace("Bratislava - ", "").strip()
             if name:
                 links[BASE + href.split("?")[0]] = name
+    if not links:
+        print("  ČSFD: zoznam kín som nenašiel, používam záložný zoznam")
+        links = {f"{CITY}{k}/": v for k, v in FALLBACK.items()}
     return links
 
 
@@ -84,6 +104,8 @@ def fetch(days=21):
             print(f"  ČSFD: {cinema} zlyhalo: {e}")
             continue
         soup = BeautifulSoup(html, "html.parser")
+        n_tables = len(soup.select("table.cinema-table"))
+        print(f"  ČSFD {cinema}: {len(html)} znakov, {n_tables} tabuliek")
         current_day = None
         # prechádzame v poradí: nadpis dňa -> tabuľka
         for el in soup.select(".update-box-sub-header, table.cinema-table"):
