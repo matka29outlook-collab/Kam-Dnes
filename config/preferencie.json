@@ -15,7 +15,11 @@
       "Dokumentárny",
       "Životopisný",
       "Romantický",
-      "Experimentálny"
+      "Experimentálny",
+      "Triler",
+      "Festival slobody",
+      "Artový",
+      "Nezávislý"
     ],
     "zakazane_zanre": [
       "Animovaný",
